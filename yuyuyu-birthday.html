@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ゆゆゆキャラ誕生日カレンダー</title>
+
+<style>
+body {
+  font-family: "Hiragino Maru Gothic ProN", sans-serif;
+  background: linear-gradient(135deg, #ffe4ec, #fff);
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+#monthTitle {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+#nextBirthday {
+  margin: 10px;
+  font-size: 18px;
+  color: #d63384;
+  font-weight: bold;
+}
+
+#upcomingBirthdays {
+  margin: 15px auto;
+  padding: 12px;
+  max-width: 400px;
+  background: #fff0f5;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.upcoming-item {
+  margin: 5px 0;
+}
+
+button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #ffb6c1;
+  cursor: pointer;
+  margin: 5px;
+}
+button:hover {
+  background: #ff8fab;
+}
+
+table {
+  margin: auto;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+th {
+  padding: 5px;
+  font-size: 12px;
+  background: #ffb6c1;
+}
+
+td {
+  width: 90px;
+  height: 70px;
+  vertical-align: top;
+  border: 1px solid #eee;
+  position: relative;
+}
+
+td:hover {
+  background: #ffe4ec;
+}
+
+.day {
+  font-size: 12px;
+}
+
+.char {
+  font-size: 14px;
+  font-weight: bold;
+  color: #d63384;
+  cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<h1>ゆゆゆキャラ誕生日カレンダー</h1>
+
+<div>
+  <button onclick="prevMonth()">← 前の月</button>
+  <button onclick="nextMonth()">次の月 →</button>
+</div>
+
+<div id="monthTitle"></div>
+
+<div id="nextBirthday"></div>
+<div id="upcomingBirthdays"></div>
+
+<table id="calendar"></table>
+
+<script>
+const characters = [
+  { name: "結城友奈", month: 3, day: 21 },
+  { name: "東郷美森", month: 4, day: 8 },
+  { name: "犬吠埼風", month: 5, day: 1 },
+  { name: "犬吠埼樹", month: 12, day: 7 },
+  { name: "三好夏凜", month: 6, day: 12 },
+
+  { name: "鷲尾須美", month: 4, day: 8 },
+  { name: "乃木園子", month: 8, day: 30 },
+  { name: "三ノ輪銀", month: 11, day: 10 },
+
+  { name: "乃木若葉", month: 6, day: 20 },
+  { name: "上里ひなた", month: 10, day: 4 },
+  { name: "高嶋友奈", month: 1, day: 11 },
+  { name: "郡千景", month: 2, day: 3 },
+  { name: "土居球子", month: 9, day: 2 },
+  { name: "伊予島杏", month: 9, day: 16 },
+  { name: "安芸真鈴", month: 9, day: 24 },
+  { name: "花本美佳", month: 11, day: 24 },
+
+  { name: "白鳥歌野", month: 12, day: 31 },
+  { name: "藤森水都", month: 7, day: 7 },
+
+  { name: "楠芽吹", month: 5, day: 9 },
+  { name: "国土亜耶", month: 11, day: 20 },
+  { name: "加賀城雀", month: 7, day: 22 },
+  { name: "弥勒夕海子", month: 4, day: 27 },
+  { name: "山伏しずく・シズク", month: 2, day: 4 },
+
+  { name: "秋原雪花", month: 1, day: 18 }, 
+  { name: "桐生静", month: 3, day: 10 },
+  { name: "小波蔵棗", month: 7, day: 20 },
+  { name: "弥勒蓮華", month: 8, day: 16 },
+  { name: "赤嶺友奈", month: 10, day: 8 },
+
+  { name: "横手すず", month: 3, day: 9 },
+  { name: "芙蓉・リリエンソール・友奈", month: 5, day: 5 },
+  { name: "柚木友奈", month: 6, day: 30 }
+];
+
+const today = new Date();
+let currentMonth = today.getMonth();
+let currentYear = today.getFullYear();
+
+function renderMonthTitle() {
+  document.getElementById("monthTitle").innerText =
+    currentYear + "年 " + (currentMonth + 1) + "月";
+}
+
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+  calendar.innerHTML = "";
+
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+  let row = "<tr>";
+  const days = ["日","月","火","水","木","金","土"];
+  days.forEach(d => row += "<th>" + d + "</th>");
+  row += "</tr>";
+
+  let date = 1;
+
+  for (let i = 0; i < 6; i++) {
+    row += "<tr>";
+    for (let j = 0; j < 7; j++) {
+      if (i === 0 && j < firstDay) {
+        row += "<td></td>";
+      } else if (date > lastDate) {
+        row += "<td></td>";
+      } else {
+
+        const matched = characters.filter(c =>
+          c.month === currentMonth + 1 && c.day === date
+        );
+
+        let charHTML = matched.map(c =>
+          `<div class="char" onclick="showRemaining(${currentMonth+1},${date}, '${c.name}')">${c.name}</div>`
+        ).join("");
+
+        row += `<td>
+                  <div class="day">${date}</div>
+                  ${charHTML}
+                </td>`;
+
+        date++;
+      }
+    }
+    row += "</tr>";
+  }
+
+  calendar.innerHTML = row;
+}
+
+function showRemaining(month, day, name) {
+  const today = new Date();
+  let target = new Date(today.getFullYear(), month - 1, day);
+
+  if (target < today) {
+    target = new Date(today.getFullYear() + 1, month - 1, day);
+  }
+
+  const diff = Math.ceil((target - today) / (1000*60*60*24));
+
+  document.getElementById("nextBirthday").innerText =
+    `${name}の誕生日まであと${diff}日！`;
+}
+
+function getUpcomingBirthdays() {
+  const today = new Date();
+  const year = today.getFullYear();
+
+  return characters.map(c => {
+    let d = new Date(year, c.month-1, c.day);
+    if (d < today) d = new Date(year+1, c.month-1, c.day);
+
+    return {
+      ...c,
+      diff: Math.ceil((d - today)/(1000*60*60*24))
+    };
+  })
+  .sort((a,b)=>a.diff-b.diff)
+  .slice(0,3);
+}
+
+function renderUpcoming() {
+  const list = getUpcomingBirthdays();
+  const el = document.getElementById("upcomingBirthdays");
+
+  el.innerHTML = "<h3>もうすぐ誕生日！</h3>";
+
+  list.forEach(c=>{
+    el.innerHTML += `
+      <div class="upcoming-item">
+        ${c.name}：${c.month}/${c.day}（あと${c.diff}日）
+      </div>
+    `;
+  });
+}
+
+function prevMonth() {
+  currentMonth--;
+  if (currentMonth < 0) {
+    currentMonth = 11;
+    currentYear--;
+  }
+  updateAll();
+}
+
+function nextMonth() {
+  currentMonth++;
+  if (currentMonth > 11) {
+    currentMonth = 0;
+    currentYear++;
+  }
+  updateAll();
+}
+
+function updateAll() {
+  renderMonthTitle();
+  renderCalendar();
+  renderUpcoming();
+}
+
+updateAll();
+</script>
+
+</body>
+</html>
